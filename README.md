@@ -80,6 +80,7 @@ L'interface permet :
 | `web/index.html` | Interface web (plateau, panneaux, historique). |
 | `CONTRACT.md` | Contrat d'interface entre modules A et B. |
 | `FICHE_MODULE_A.md` | Fiche synthétique du module A pour le binôme (module B). |
+| `REPARTITION.md` | Répartition détaillée du travail entre les deux développeurs. |
 | `RAPPORT.md` | Rapport complet (source Markdown). |
 | `RAPPORT.docx` | Rapport formaté, prêt à importer dans Google Docs. |
 | `RAPPORT.pdf` | Aperçu PDF du rapport. |

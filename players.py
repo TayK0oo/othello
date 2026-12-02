@@ -15,16 +15,21 @@ def load_player_config(path=CONFIG_PATH):
         return json.load(file)
 
 
-def make_ai(engine, strategy=DEFAULT_STRATEGY, algo=DEFAULT_ALGO, depth=DEFAULT_DEPTH, budget_ms=DEFAULT_BUDGET_MS, name=None):
+def make_ai(engine, strategy=DEFAULT_STRATEGY, algo=DEFAULT_ALGO, depth=DEFAULT_DEPTH, budget_ms=DEFAULT_BUDGET_MS, seed=0, use_tt=True, reuse_tree=True, name=None):
     evaluator = make_evaluator(strategy, engine)
-    return Agent(
+    agent = Agent(
         engine,
         evaluator,
         algo=algo,
         max_depth=depth,
         time_budget_ms=budget_ms,
+        use_tt=use_tt,
+        reuse_tree=reuse_tree,
+        seed=seed,
         name=name or f"IA {strategy}",
     )
+    agent.strategy = strategy
+    return agent
 
 
 def make_human(engine, name="Humain"):
@@ -42,6 +47,9 @@ def make_player(engine, profile):
             algo=profile.get("algo", DEFAULT_ALGO),
             depth=int(profile.get("depth", DEFAULT_DEPTH)),
             budget_ms=int(profile.get("budget_ms", DEFAULT_BUDGET_MS)),
+            seed=int(profile.get("seed", 0)),
+            use_tt=bool(profile.get("use_tt", True)),
+            reuse_tree=bool(profile.get("reuse_tree", True)),
             name=profile.get("name"),
         )
     raise ValueError(f"type de joueur inconnu : {profile_type}")

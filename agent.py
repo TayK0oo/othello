@@ -31,6 +31,8 @@ class Player:
 class Agent(Player):
     def __init__(self, engine, evaluator, *, algo="alphabeta", max_depth=6,
                  time_budget_ms=1000, use_tt=True, reuse_tree=True, seed=0, name=None):
+        if algo != "alphabeta":
+            raise NotImplementedError(f"algorithme non implémenté : {algo} (module B)")
         self.engine = engine
         self.evaluator = evaluator
         self.algo = algo

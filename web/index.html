@@ -56,6 +56,7 @@ button:hover{background:#2563eb}
     <button onclick="startAuto()">Auto IA vs IA</button>
     <button onclick="pauseAuto()">Pause</button>
     <button onclick="newGame()">Nouvelle partie</button>
+    <div id="thinking" style="display:none;font-size:13px;color:#94a3b8">IA réfléchit…</div>
   </div>
   <div class="card" id="aiinfo" style="display:none">
     <b>Dernier coup IA</b>
@@ -111,18 +112,26 @@ async function aiMove(){
   const body={strategy:document.getElementById('strat').value,
     budget_ms:parseInt(document.getElementById('budget').value),
     depth:parseInt(document.getElementById('depth').value)};
-  const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const d=await r.json();
-  state=d;
-  document.getElementById('aiinfo').style.display='block';
-  document.getElementById('aimove').textContent=d.ai_notation+' ('+d.ai_move+')';
-  document.getElementById('aieval').textContent=d.eval_score;
-  document.getElementById('ainodes').textContent=d.nodes;
-  document.getElementById('aievals').textContent=d.evals;
-  document.getElementById('aitime').textContent=d.time_ms;
-  document.getElementById('aidepth').textContent=d.depth_reached+(d.timed_out?' (timeout)':'');
-  addHist('IA', d.ai_move, d.eval_score);
-  render();
+  const thinking=document.getElementById('thinking');
+  thinking.style.display='block';
+  try{
+    const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(d.busy||d.stale){await refresh();return;}
+    if(d.error){pauseAuto();addHist('Erreur', d.error);return;}
+    state=d;
+    document.getElementById('aiinfo').style.display='block';
+    document.getElementById('aimove').textContent=d.ai_notation+' ('+d.ai_move+')';
+    document.getElementById('aieval').textContent=d.eval_score;
+    document.getElementById('ainodes').textContent=d.nodes;
+    document.getElementById('aievals').textContent=d.evals;
+    document.getElementById('aitime').textContent=d.time_ms;
+    document.getElementById('aidepth').textContent=d.depth_reached+(d.timed_out?' (timeout)':'');
+    addHist('IA', d.ai_move, d.eval_score);
+    render();
+  } finally {
+    thinking.style.display='none';
+  }
 }
 async function newGame(){await fetch('/api/new',{method:'POST'});document.getElementById('hist').innerHTML='';document.getElementById('aiinfo').style.display='none';await refresh();}
 function addHist(who,m,ev){
@@ -131,9 +140,18 @@ function addHist(who,m,ev){
   line.textContent=who+': '+(m===-1?'pass':m)+' '+(ev!==undefined?'('+ev+')':'');
   div.prepend(line);
 }
-let autoTimer=null;
-function startAuto(){ pauseAuto(); autoTimer=setInterval(async()=>{ if(state.terminal){pauseAuto();return;} await aiMove(); },400); }
-function pauseAuto(){ if(autoTimer){clearInterval(autoTimer);autoTimer=null;} }
+let autoTimer=null, autoStopped=true;
+function startAuto(){ pauseAuto(); autoStopped=false; scheduleAuto(); }
+function scheduleAuto(){
+  autoTimer=setTimeout(async()=>{
+    autoTimer=null;
+    if(autoStopped) return;
+    if(!state||state.terminal){pauseAuto();return;}
+    await aiMove();
+    if(!autoStopped) scheduleAuto();
+  },400);
+}
+function pauseAuto(){ autoStopped=true; if(autoTimer){clearTimeout(autoTimer);autoTimer=null;} }
 refresh();
 </script>
 </body>

@@ -107,6 +107,7 @@ class OthelloEngine:
         row, col = divmod(move, BOARD_SIZE)
         new_own = own | (1 << move)
         new_other = other
+        new_hash = state.hash ^ self.zobrist_table[move][player] ^ self.zobrist_side_key
         for delta_row, delta_col in DIRECTIONS:
             next_row, next_col = row + delta_row, col + delta_col
             path = []
@@ -119,16 +120,18 @@ class OthelloEngine:
                     continue
                 if own & bit and path:
                     for cell_row, cell_col in path:
-                        new_other &= ~(1 << (cell_row * BOARD_SIZE + cell_col))
-                        new_own |= (1 << (cell_row * BOARD_SIZE + cell_col))
+                        index = cell_row * BOARD_SIZE + cell_col
+                        new_other &= ~(1 << index)
+                        new_own |= (1 << index)
+                        new_hash ^= (self.zobrist_table[index][opponent]
+                                     ^ self.zobrist_table[index][player])
                 break
         if player == BLACK:
             new_black, new_white = new_own, new_other
         else:
             new_black, new_white = new_other, new_own
         next_player = opponent
-        return State(new_black, new_white, next_player, state.move_number + 1,
-                     self._hash(new_black, new_white, next_player))
+        return State(new_black, new_white, next_player, state.move_number + 1, new_hash)
 
     def is_terminal(self, state):
         if (state.black | state.white) == (1 << CELL_COUNT) - 1:
@@ -162,8 +165,10 @@ class OthelloEngine:
         value = text.strip().lower()
         if value == "pass":
             return PASS
+        if len(value) != 2 or value[0] not in "abcdefgh" or value[1] not in "12345678":
+            raise ValueError(f"notation invalide : {text!r}")
+        row = int(value[1]) - 1
         col = ord(value[0]) - ord("a")
-        row = int(value[1:]) - 1
         return row * BOARD_SIZE + col
 
     def perft(self, state, depth):
@@ -171,13 +176,8 @@ class OthelloEngine:
             return 1
         moves = self.legal_moves(state)
         if not moves:
-            if self.is_terminal(state):
-                return 1
-            moves = [PASS]
+            return 1
         total = 0
         for move in moves:
             total += self.perft(self.apply_move(state, move), depth - 1)
         return total
-
-
-ENGINE = OthelloEngine()

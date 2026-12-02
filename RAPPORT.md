@@ -6,9 +6,10 @@
 
 **Théo Cornu et Habib Aidara**
 
-Cours : [À COMPLÉTER]
-Année universitaire : [À COMPLÉTER]
-Date de remise : [À COMPLÉTER]
+Cours : Fondements de l'intelligence artificielle
+Année universitaire : 2026-2027
+Semestre : 6
+Date de remise : 2 décembre 2026
 Version du contrat d'interface : 1.1
 
 ---

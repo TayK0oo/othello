@@ -131,6 +131,8 @@ def make_reference():
         "SourceCode", "Source Code",
         ppr='<w:spacing w:before="120" w:after="200" w:line="240" w:lineRule="auto"/>'
             '<w:ind w:left="200"/>'
+            '<w:pBdr><w:left w:val="single" w:sz="8" w:space="6" '
+            'w:color="BFBFBF"/></w:pBdr>'
             '<w:shd w:val="clear" w:color="auto" w:fill="E8E8E8"/><w:jc w:val="left"/>',
         size=18, mono=True, custom=True))
     verbatim = re.search(r'<w:style [^>]*w:styleId="VerbatimChar".*?</w:style>',
@@ -417,6 +419,27 @@ def polish_docx():
 
     xml = re.sub(r"<w:tbl>.*?</w:tbl>", table_fix, xml, flags=re.S)
     parts["word/document.xml"] = xml.encode()
+
+    styles_xml = parts["word/styles.xml"].decode()
+
+    def tok_fix(m):
+        block = m.group(0)
+        sid = m.group(1)
+        block = re.sub(r'<w:color [^>]*/>', '', block)
+        block = re.sub(r'<w:b/>|<w:bCs/>|<w:i/>|<w:iCs/>', '', block)
+        if sid == "CommentTok":
+            extra = '<w:color w:val="595959"/><w:i/><w:iCs/>'
+        elif sid in ("KeywordTok", "ControlFlowTok"):
+            extra = '<w:color w:val="171717"/><w:b/><w:bCs/>'
+        else:
+            extra = '<w:color w:val="171717"/>'
+        if "</w:rPr>" in block:
+            return block.replace("</w:rPr>", extra + "</w:rPr>", 1)
+        return block.replace("</w:style>", f"<w:rPr>{extra}</w:rPr></w:style>", 1)
+
+    styles_xml = re.sub(r'<w:style [^>]*w:styleId="(\w+Tok)"[^>]*>.*?</w:style>',
+                        tok_fix, styles_xml, flags=re.S)
+    parts["word/styles.xml"] = styles_xml.encode()
     with zipfile.ZipFile(DOCX, "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in parts.items():
             z.writestr(name, data)
@@ -432,9 +455,11 @@ def prepare(located=None):
     saut = '\n```{=openxml}\n<w:p><w:r><w:br w:type="page"/></w:r></w:p>\n```\n'
     for titre in ("# Résumé", "# Sommaire"):
         text = text.replace("\n" + titre + "\n", saut + "\n" + titre + "\n", 1)
+    largeurs = {"1": "14cm", "2": "11.5cm", "4": "14cm",
+                "10": "14cm", "11": "13.5cm", "12": "14cm"}
     text = re.sub(r"\]\(figures/fig(\d+)\.png\)",
                   lambda m: f"](figures/fig{m.group(1)}.png){{width="
-                            f"{'12cm' if m.group(1) == '2' else '15.5cm'}}}", text)
+                            f"{largeurs.get(m.group(1), '15.5cm')}}}", text)
     TMP.write_text(text)
 
 

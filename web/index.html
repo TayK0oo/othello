@@ -12,7 +12,7 @@ body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#0f172a;c
 .piece{width:44px;height:44px;border-radius:50%}
 .black{background:#0f172a;border:2px solid #475569}
 .white{background:#f8fafc;border:2px solid #cbd5e1}
-.panel{min-width:260px;max-width:360px}
+.panel{min-width:340px;max-width:420px}
 .card{background:#1e293b;padding:12px;border-radius:10px;margin-bottom:12px}
 button{padding:8px 12px;margin:4px 2px;border:none;border-radius:8px;background:#3b82f6;color:#fff;cursor:pointer}
 button:hover{background:#2563eb}
@@ -39,11 +39,11 @@ button:hover{background:#2563eb}
       <option value="positional_ai">IA Positionnelle</option>
       <option value="absolute_ai">IA Absolue</option>
       <option value="mobility_ai">IA Mobilité</option>
-      <option value="human">Humain</option>
+      <option value="human" selected>Humain</option>
     </select></label>
     <label>Blanc: <select id="white">
       <option value="human">Humain</option>
-      <option value="mixed_ai">IA Mixte</option>
+      <option value="mixed_ai" selected>IA Mixte</option>
       <option value="positional_ai">IA Positionnelle</option>
       <option value="absolute_ai">IA Absolue</option>
       <option value="mobility_ai">IA Mobilité</option>
@@ -134,10 +134,11 @@ async function aiMove(){
   }
 }
 async function newGame(){await fetch('/api/new',{method:'POST'});document.getElementById('hist').innerHTML='';document.getElementById('aiinfo').style.display='none';await refresh();}
+function not(m){return m===-1?'pass':String.fromCharCode(97+m%8)+(Math.floor(m/8)+1);}
 function addHist(who,m,ev){
   const div=document.getElementById('hist');
   const line=document.createElement('div');
-  line.textContent=who+': '+(m===-1?'pass':m)+' '+(ev!==undefined?'('+ev+')':'');
+  line.textContent=who+': '+not(m)+' '+(ev!==undefined?'('+ev+')':'');
   div.prepend(line);
 }
 let autoTimer=null, autoStopped=true;

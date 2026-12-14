@@ -351,15 +351,9 @@ La pause mérite une précision. Le bouton « Pause » arrête la planification 
 
 Les figures 1 et 2 montrent l'interface. La figure 1 est le plateau avec les coups légaux surlignés ; la figure 2 est le panneau d'analyse après un coup de l'IA.
 
-> **\[CAPTURE D'ÉCRAN — Figure 1\]**
-> **À capturer :** la page web complète, plateau 8 × 8 au début d'une partie, avec les quatre pions initiaux, les cases légales surlignées et le panneau de droite visible.
-> **Commande / manipulation :** lancer `python web/server.py 8000`, ouvrir `http://localhost:8000`, laisser les profils par défaut (noir « IA Mixte », blanc « Humain »).
-> **Légende à conserver :** Figure 1 — Interface web : plateau initial et coups légaux surlignés.
+![Figure 1 — Interface web : plateau initial et coups légaux surlignés.](figures/fig1.png)
 
-> **\[CAPTURE D'ÉCRAN — Figure 2\]**
-> **À capturer :** le panneau « Dernier coup IA » après un coup, avec les champs Coup, Eval, Nœuds, Évals, Temps ms et Profondeur renseignés.
-> **Commande / manipulation :** dans l'interface, cliquer sur « Coup IA », attendre la fin de la recherche, puis capturer le panneau de droite.
-> **Légende à conserver :** Figure 2 — Interface web : panneau d'analyse d'un coup de l'IA.
+![Figure 2 — Interface web : panneau d'analyse d'un coup de l'IA.](figures/fig2.png)
 
 ## 2.9 Extensions prévues
 
@@ -516,10 +510,7 @@ Le test de hash incrémental joue 50 parties aléatoires complètes et vérifie,
 
 La figure 3 montre la sortie des tests. Elle sert de preuve d'exécution et de référence pour la relecture.
 
-> **\[CAPTURE D'ÉCRAN — Figure 3\]**
-> **À capturer :** la sortie complète de `python tests.py`, depuis les lignes `1 4 4` jusqu'à `TOUT EST OK`.
-> **Commande / manipulation :** `cd` dans le dossier du projet, puis `python tests.py`.
-> **Légende à conserver :** Figure 3 — Sortie des tests de conformité du moteur.
+![Figure 3 — Sortie des tests de conformité du moteur.](figures/fig3.png)
 
 ## 4.3 Tests de conformité des algorithmes
 
@@ -590,10 +581,7 @@ Le nombre total de parties est faible : 24 parties, dont 2 nulles, soit 22 parti
 
 La figure 4 montre la sortie de la campagne et le fichier `runs/campaign_summary.md`. Elle permet de vérifier que les tableaux du rapport correspondent aux sorties du programme.
 
-> **\[CAPTURE D'ÉCRAN — Figure 4\]**
-> **À capturer :** la sortie console de `python campaigns.py`, avec les deux tableaux, puis le contenu de `runs/campaign_summary.md`.
-> **Commande / manipulation :** `cd` dans le dossier du projet, puis `python campaigns.py` ; ouvrir ensuite `runs/campaign_summary.md`.
-> **Légende à conserver :** Figure 4 — Campagne round-robin : bilan et confrontations directes.
+![Figure 4 — Campagne round-robin : bilan et confrontations directes.](figures/fig4.png)
 
 ## 4.6 Humain contre IA
 
@@ -609,15 +597,9 @@ Le protocole de test humain est simple : jouer au moins trois parties, dont une 
 | 2 | — | — | — | — | — |
 | 3 | — | — | — | — | — |
 
-> **\[CAPTURE D'ÉCRAN — Figure 5\]**
-> **À capturer :** une session `python cli.py human mixed_ai` avec les coups légaux affichés, une saisie de coup et la réponse de l'IA.
-> **Commande / manipulation :** lancer `python cli.py human mixed_ai`, jouer un coup en notation algébrique (par exemple `d3`), laisser l'IA répondre.
-> **Légende à conserver :** Figure 5 — Partie humain contre IA en ligne de commande.
+![Figure 5 — Partie humain contre IA en ligne de commande.](figures/fig5.png)
 
-> **\[CAPTURE D'ÉCRAN — Figure 6\]**
-> **À capturer :** une partie terminée dans l'interface web, avec le score final, l'indicateur « Terminé : Oui » et l'historique complet.
-> **Commande / manipulation :** lancer `python web/server.py 8000`, jouer une partie jusqu'à la fin (ou utiliser « Auto IA vs IA »), puis capturer le plateau et le panneau.
-> **Légende à conserver :** Figure 6 — Partie humain contre IA terminée dans l'interface web.
+![Figure 6 — Partie humain contre IA terminée dans l'interface web.](figures/fig6.png)
 
 ## 4.7 Synthèse
 
@@ -625,10 +607,7 @@ La validation du moteur est complète et concluante : les neuf tests passent, le
 
 Le notebook `Othello_Colab.ipynb` reprend les commandes principales pour une exécution dans Google Colab. Il sert de support de démonstration et de reproduction sur une machine sans installation locale. La figure 7 en montre l'ouverture.
 
-> **\[CAPTURE D'ÉCRAN — Figure 7\]**
-> **À capturer :** le notebook `Othello_Colab.ipynb` ouvert dans Google Colab, avec la première cellule visible et le bouton d'exécution.
-> **Commande / manipulation :** ouvrir le notebook dans Colab, ou l'importer depuis le dépôt, puis capturer la première cellule avant exécution.
-> **Légende à conserver :** Figure 7 — Notebook Colab du projet.
+![Figure 7 — Notebook Colab du projet.](figures/fig7.png)
 
 # 5. Discussion
 
@@ -755,52 +734,25 @@ Le rejeu s'effectue par `python cli.py replay runs/games/<id>.txt`. La commande 
 
 ## Annexe D — Cahier d'expériences et captures
 
-Cette annexe regroupe les captures d'écran référencées dans le corps du rapport. Chaque bloc indique ce qu'il faut capturer, la commande ou la manipulation, et la légende à conserver.
+Cette annexe regroupe les captures d'écran référencées dans le corps du rapport. Les figures 1 à 9 ont été produites pendant l'exécution du projet ; chaque légende indique la commande ou la manipulation correspondante. Les figures 10 à 12 relèvent du module B et restent à produire.
 
-> **\[CAPTURE D'ÉCRAN — Figure 1\]**
-> **À capturer :** la page web complète, plateau 8 × 8 au début d'une partie, avec les quatre pions initiaux, les cases légales surlignées et le panneau de droite visible.
-> **Commande / manipulation :** lancer `python web/server.py 8000`, ouvrir `http://localhost:8000`, laisser les profils par défaut.
-> **Légende à conserver :** Figure 1 — Interface web : plateau initial et coups légaux surlignés.
+![Figure 1 — Interface web : plateau initial et coups légaux surlignés.](figures/fig1.png)
 
-> **\[CAPTURE D'ÉCRAN — Figure 2\]**
-> **À capturer :** le panneau « Dernier coup IA » après un coup, avec Coup, Eval, Nœuds, Évals, Temps ms et Profondeur renseignés.
-> **Commande / manipulation :** dans l'interface, cliquer sur « Coup IA », attendre la fin de la recherche.
-> **Légende à conserver :** Figure 2 — Interface web : panneau d'analyse d'un coup de l'IA.
+![Figure 2 — Interface web : panneau d'analyse d'un coup de l'IA.](figures/fig2.png)
 
-> **\[CAPTURE D'ÉCRAN — Figure 3\]**
-> **À capturer :** la sortie complète de `python tests.py`, jusqu'à `TOUT EST OK`.
-> **Commande / manipulation :** `python tests.py`.
-> **Légende à conserver :** Figure 3 — Sortie des tests de conformité du moteur.
+![Figure 3 — Sortie des tests de conformité du moteur.](figures/fig3.png)
 
-> **\[CAPTURE D'ÉCRAN — Figure 4\]**
-> **À capturer :** la sortie console de `python campaigns.py` et le contenu de `runs/campaign_summary.md`.
-> **Commande / manipulation :** `python campaigns.py`, puis ouvrir le fichier de synthèse.
-> **Légende à conserver :** Figure 4 — Campagne round-robin : bilan et confrontations directes.
+![Figure 4 — Campagne round-robin : bilan et confrontations directes.](figures/fig4.png)
 
-> **\[CAPTURE D'ÉCRAN — Figure 5\]**
-> **À capturer :** une session `python cli.py human mixed_ai` avec coups légaux, saisie et réponse de l'IA.
-> **Commande / manipulation :** `python cli.py human mixed_ai`, jouer un coup.
-> **Légende à conserver :** Figure 5 — Partie humain contre IA en ligne de commande.
+![Figure 5 — Partie humain contre IA en ligne de commande.](figures/fig5.png)
 
-> **\[CAPTURE D'ÉCRAN — Figure 6\]**
-> **À capturer :** une partie terminée dans l'interface web, score final, indicateur terminal et historique.
-> **Commande / manipulation :** `python web/server.py 8000`, jouer jusqu'à la fin.
-> **Légende à conserver :** Figure 6 — Partie humain contre IA terminée dans l'interface web.
+![Figure 6 — Partie humain contre IA terminée dans l'interface web.](figures/fig6.png)
 
-> **\[CAPTURE D'ÉCRAN — Figure 7\]**
-> **À capturer :** le notebook `Othello_Colab.ipynb` ouvert dans Google Colab, première cellule visible.
-> **Commande / manipulation :** ouvrir le notebook dans Colab ou l'importer depuis le dépôt.
-> **Légende à conserver :** Figure 7 — Notebook Colab du projet.
+![Figure 7 — Notebook Colab du projet.](figures/fig7.png)
 
-> **\[CAPTURE D'ÉCRAN — Figure 8\]**
-> **À capturer :** l'arborescence du projet, avec les fichiers Python, `web/`, `runs/`, les documents et le notebook.
-> **Commande / manipulation :** `tree -L 2` ou `ls -R` à la racine du projet.
-> **Légende à conserver :** Figure 8 — Arborescence du projet.
+![Figure 8 — Arborescence du projet.](figures/fig8.png)
 
-> **\[CAPTURE D'ÉCRAN — Figure 9\]**
-> **À capturer :** l'historique Git, par exemple `git log --oneline --graph`, ou la page GitHub du dépôt.
-> **Commande / manipulation :** `git log --oneline --graph` à la racine du projet, ou capture de la page GitHub.
-> **Légende à conserver :** Figure 9 — Historique Git du projet.
+![Figure 9 — Historique Git du projet.](figures/fig9.png)
 
 > **\[CAPTURE D'ÉCRAN — Figure 10\]**
 > **À capturer :** le tableau ou le graphique de comparaison des trois algorithmes (nœuds et temps).
@@ -865,6 +817,4 @@ Cette annexe regroupe les captures d'écran référencées dans le corps du rapp
 | Table de transposition, time-out | Habib Aidara | Théo Cornu |
 | Mesures de performance et sections 4.3–4.4 | Habib Aidara | Théo Cornu |
 | Contrat d'interface et relecture finale | Théo Cornu et Habib Aidara | — |
-
-
 

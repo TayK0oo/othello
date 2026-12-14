@@ -1,6 +1,6 @@
 {
-  "default_black": "mixed_ai",
-  "default_white": "human",
+  "default_black": "human",
+  "default_white": "mixed_ai",
   "profiles": {
     "human": {
       "type": "human",

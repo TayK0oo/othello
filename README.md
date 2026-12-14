@@ -84,6 +84,8 @@ L'interface permet :
 | `RAPPORT.md` | Rapport complet (source Markdown). |
 | `RAPPORT.docx` | Rapport formaté, prêt à importer dans Google Docs. |
 | `RAPPORT.pdf` | Aperçu PDF du rapport. |
+| `RAPPORT_CHECKLIST_HABIB.md` | Ce que le module B doit livrer, dans l'ordre. |
+| `figures/` | Captures d'écran du rapport (figures 1 à 9). |
 | `JOURNAL.md` | Cahier de bord des décisions et résultats. |
 | `GUIDE.md` | Explication complète du projet pour l'oral. |
 | `Othello_Colab.ipynb` | Notebook pour Google Colab. |
@@ -108,12 +110,14 @@ Toutes les valeurs modifiables sont regroupées ici :
 
 ### `players_config.json`
 
-Définit les profils utilisables par le CLI et l'interface web :
+Définit les profils utilisables par le CLI et l'interface web. Les blancs
+commencent : par défaut, l'humain joue les noirs et l'IA ouvre la partie avec
+les blancs, ce qui rend le bouton « Coup IA » immédiatement utilisable.
 
 ```json
 {
-  "default_black": "mixed_ai",
-  "default_white": "human",
+  "default_black": "human",
+  "default_white": "mixed_ai",
   "profiles": {
     "human": {"type": "human", "name": "Humain"},
     "mixed_ai": {

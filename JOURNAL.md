@@ -39,3 +39,20 @@
   dans `tests.py`, signature réelle `make_evaluator(name, engine)`,
   algorithmes `minimax` / `negamax` / `negamax_ab` documentés mais non
   implémentés. Aucune interface modifiée.
+
+## 14 décembre 2026
+
+- **Captures d'écran produites.** Les figures 1 à 9 du rapport sont désormais
+  de vraies captures, enregistrées dans `figures/` : interface web (plateau
+  initial, panneau d'analyse, partie terminée), sortie de `tests.py`, campagne
+  round-robin, partie humain contre IA en ligne de commande, notebook,
+  arborescence, historique Git. Les figures 10 à 12 restent au module B.
+- **Profils par défaut inversés.** `players_config.json` donne maintenant
+  l'humain aux noirs et l'IA mixte aux blancs : les blancs commençant, le
+  bouton « Coup IA » fonctionne au premier clic. Même choix dans les sélecteurs
+  de l'interface.
+- **Historique en notation.** L'interface affichait les index de cases
+  (`IA: 62`) ; elle affiche désormais la notation algébrique (`IA: g8`), comme
+  le panneau d'analyse et les fichiers de rejeu.
+- **Campagne rejouée depuis `runs/` vide.** 24 parties, 2 min 50 s, mêmes
+  tableaux qu'avant : la reproductibilité tient sur une exécution complète.

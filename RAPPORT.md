@@ -563,7 +563,7 @@ Les tests sont exécutés par `python tests.py`. Les valeurs de référence du p
 **Tableau 8 — Tests de conformité du moteur**
 
 | Test | Ce qui est vérifié | Résultat |
-|---|---|---|
+| ---------------------------------------- | ------------------------------------------ | ------------ |
 | `test_perft` | comptage des feuilles aux profondeurs 1 à 6 : 4, 12, 56, 244, 1 396, 8 200 | OK |
 | `test_symmetry_and_bounds` | `eval(s, p) == -eval(s, opp(p))` et `abs(eval) < 1 000` pour les quatre stratégies | OK |
 | `test_hash_consistency` | hash incrémental égal au hash recalculé après un coup | OK |

@@ -95,11 +95,11 @@ def make_reference():
     styles = replace_style(styles, "Compact", style(
         "Compact", "Compact",
         ppr='<w:spacing w:before="20" w:after="20" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>',
-        size=20, custom=True))
+        size=18, custom=True))
     styles = replace_style(styles, "Heading1", style(
         "Heading1", "heading 1",
-        ppr='<w:keepNext/><w:keepLines/><w:pageBreakBefore/>'
-            '<w:spacing w:before="0" w:after="240"/><w:outlineLvl w:val="0"/>',
+        ppr='<w:keepNext/><w:keepLines/>'
+            '<w:spacing w:before="360" w:after="240"/><w:outlineLvl w:val="0"/>',
         size=30, bold=True,
         extra='<w:next w:val="BodyText"/><w:qFormat/>'))
     styles = replace_style(styles, "Heading2", style(
@@ -127,6 +127,12 @@ def make_reference():
         ppr='<w:spacing w:before="80" w:after="160" w:line="240" w:lineRule="auto"/>'
             '<w:shd w:val="clear" w:color="auto" w:fill="F4F4F4"/><w:jc w:val="left"/>',
         size=18, mono=True, custom=True))
+    verbatim = re.search(r'<w:style [^>]*w:styleId="VerbatimChar".*?</w:style>',
+                         styles, flags=re.S)
+    if verbatim:
+        block = re.sub(r'<w:sz w:val="\d+"/>', '<w:sz w:val="17"/>', verbatim.group(0))
+        block = re.sub(r'<w:szCs w:val="\d+"/>', '<w:szCs w:val="17"/>', block)
+        styles = styles[:verbatim.start()] + block + styles[verbatim.end():]
     styles = replace_style(styles, "BlockText", style(
         "BlockText", "Block Text",
         ppr='<w:spacing w:before="120" w:after="120"/><w:ind w:left="425" w:right="425"/>',
@@ -166,6 +172,11 @@ def make_reference():
                         "</Relationships>")
     parts["word/_rels/document.xml.rels"] = rels.encode()
     parts["word/footer1.xml"] = FOOTER.encode()
+
+    settings = parts["word/settings.xml"].decode()
+    if "<w:autoHyphenation/>" not in settings:
+        settings = re.sub(r"<w:settings[^>]*>", r"\g<0><w:autoHyphenation/>", settings, count=1)
+    parts["word/settings.xml"] = settings.encode()
 
     types = parts["[Content_Types].xml"].decode()
     types = types.replace("</Types>",
@@ -298,6 +309,75 @@ def section_replace(text, title, block):
     return text[:match.start(2)] + "\n" + block + "\n\n" + text[match.end(2):]
 
 
+def polish_docx():
+    """Code aligné à gauche ; tableaux habillés (en-tête grisé et gras, filets)."""
+    with zipfile.ZipFile(DOCX) as z:
+        parts = {n: z.read(n) for n in z.namelist()}
+    xml = parts["word/document.xml"].decode()
+
+    def code_left(para):
+        if "<w:jc" in para.split("</w:pPr>")[0]:
+            return re.sub(r'<w:jc w:val="[^"]*"/>', '<w:jc w:val="left"/>', para, count=1)
+        return para.replace("</w:pPr>", '<w:jc w:val="left"/></w:pPr>', 1)
+
+    xml = re.sub(r"<w:p>.*?</w:p>",
+                 lambda m: code_left(m.group(0))
+                 if 'w:val="SourceCode"' in m.group(0) else m.group(0),
+                 xml, flags=re.S)
+
+    bord = ('<w:tblBorders>'
+            '<w:top w:val="single" w:sz="6" w:space="0" w:color="404040"/>'
+            '<w:left w:val="nil" w:sz="0" w:space="0" w:color="auto"/>'
+            '<w:bottom w:val="single" w:sz="6" w:space="0" w:color="auto"/>'
+            '<w:right w:val="nil" w:sz="0" w:space="0" w:color="auto"/>'
+            '<w:insideH w:val="nil" w:sz="0" w:space="0" w:color="auto"/>'
+            '<w:insideV w:val="nil" w:sz="0" w:space="0" w:color="auto"/>'
+            '</w:tblBorders>')
+    shd = '<w:shd w:val="clear" w:color="auto" w:fill="EAEAEA"/>'
+
+    def bold_run(m):
+        run = m.group(0)
+        if "<w:b/>" in run:
+            return run
+        if "<w:rFonts" in run:
+            return re.sub(r"(<w:rFonts[^>]*/>)", r"\1<w:b/><w:bCs/>", run, count=1)
+        return run.replace("<w:rPr>", "<w:rPr><w:b/><w:bCs/>", 1)
+
+    def table_fix(m):
+        block = m.group(0)
+        if "<w:tblBorders>" in block:
+            block = re.sub(r"<w:tblBorders>.*?</w:tblBorders>", bord, block, count=1)
+        elif "</w:tblPr>" in block:
+            block = block.replace("</w:tblPr>", bord + "</w:tblPr>", 1)
+        else:
+            block = block.replace("<w:tbl>", "<w:tbl><w:tblPr>" + bord + "</w:tblPr>", 1)
+        row = re.search(r"<w:tr[^>]*>.*?</w:tr>", block, flags=re.S)
+        if row:
+            head = row.group(0)
+            if "<w:tblHeader" not in head:
+                if "</w:trPr>" in head:
+                    head = head.replace("</w:trPr>",
+                                         '<w:tblHeader w:val="true"/></w:trPr>', 1)
+                else:
+                    head = re.sub(r"(<w:tr[^>]*>)",
+                                  r'\1<w:trPr><w:tblHeader w:val="true"/></w:trPr>',
+                                  head, count=1)
+            if "</w:tcPr>" in head:
+                head = head.replace("</w:tcPr>", shd + "</w:tcPr>")
+            else:
+                head = head.replace("<w:tc>", "<w:tc><w:tcPr>" + shd + "</w:tcPr>")
+            head = re.sub(r"<w:r>.*?</w:r>", bold_run, head, flags=re.S)
+            block = block[:row.start()] + head + block[row.end():]
+        return block.replace('<w:sz w:val="22"/>', '<w:sz w:val="19"/>') \
+                    .replace('<w:szCs w:val="22"/>', '<w:szCs w:val="19"/>')
+
+    xml = re.sub(r"<w:tbl>.*?</w:tbl>", table_fix, xml, flags=re.S)
+    parts["word/document.xml"] = xml.encode()
+    with zipfile.ZipFile(DOCX, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, data in parts.items():
+            z.writestr(name, data)
+
+
 def prepare(located=None):
     text = MD.read_text()
     if located:
@@ -305,6 +385,9 @@ def prepare(located=None):
         text = section_replace(text, "Sommaire", toc_block(heads))
         text = section_replace(text, "Liste des figures", list_block(figs))
         text = section_replace(text, "Liste des tableaux", list_block(tabs))
+    saut = '\n```{=openxml}\n<w:p><w:r><w:br w:type="page"/></w:r></w:p>\n```\n'
+    for titre in ("# Résumé", "# Sommaire"):
+        text = text.replace("\n" + titre + "\n", saut + "\n" + titre + "\n", 1)
     text = re.sub(r"\]\(figures/fig(\d+)\.png\)",
                   lambda m: f"](figures/fig{m.group(1)}.png){{width="
                             f"{'12cm' if m.group(1) == '2' else '15.5cm'}}}", text)
@@ -314,12 +397,14 @@ def prepare(located=None):
 def build():
     prepare()
     run("pandoc", str(TMP.name), "--reference-doc", str(REF.name), "-o", str(DOCX.name))
+    polish_docx()
     run("libreoffice", "--headless", "--convert-to", "pdf", str(DOCX.name), "--outdir", ".")
     for _ in range(3):
         located = locate()
         missing = [t for _l, t, p in located[0] if p is None]
         prepare(located)
         run("pandoc", str(TMP.name), "--reference-doc", str(REF.name), "-o", str(DOCX.name))
+        polish_docx()
         run("libreoffice", "--headless", "--convert-to", "pdf", str(DOCX.name), "--outdir", ".")
         again = locate()
         if [p for _l, _t, p in again[0]] == [p for _l, _t, p in located[0]]:

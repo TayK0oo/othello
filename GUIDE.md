@@ -453,7 +453,64 @@ changé aucune interface.
 
 ---
 
-## 14. Ce qu'il faut savoir dire à l'oral
+## 14. Le module B en R (`module_b/`, Habib Aidara)
+
+Le module B est un programme R autonome (13 fichiers) qui réimplémente le jeu
+complet : plateau, règles, évaluations, interface graphique à la souris, et
+cinq versions de la recherche. Le contrat prévoyait une extension de
+`agent.py` ; le dev B a livré un programme séparé. Ce choix coûte une double
+implémentation des règles, mais il rend la validation croisée possible : les
+deux moteurs n'ont aucun code commun.
+
+Conventions : blanc = −1, noir = 1, donc l'adversaire s'obtient par
+`-joueur`, ce qui simplifie NegaMax. Les blancs commencent, comme dans le
+module A. Les profondeurs sont comptées en demi-coups ; `PROFONDEUR_ENONCE(p)`
+vaut `2 * p`, car l'énoncé compte un coup des deux joueurs.
+
+Les cinq recherches (`ia.R`) partagent la même racine : `minmax` (alternance
+max/min), `negamax` (une branche, négation), `alphabeta`, `negamax_ab` et la
+même version avec table de transposition. La racine conserve tous les coups
+ex æquo grâce à une marge de 0,5 sur des valeurs entières, ce qui rend
+l'équivalence mesurable exactement. La table (`memoire.R`) indexe un
+environnement de hachage par la position et le joueur ; chaque entrée porte
+valeur, profondeur, type de borne (`EXACTE`, `MINORANT`, `MAJORANT`) et
+meilleur coup. Le time-out lève une condition R (`temps_ecoule`) dans
+`compter_noeud` ; l'approfondissement itératif conserve la dernière
+profondeur terminée, et si même la profondeur 1 ne finit pas, le coup le mieux
+placé selon les poids est joué. L'ordonnancement trie les coups par poids de
+case décroissant, avec le coup de la mémoire en tête. Un seul coup légal est
+joué sans recherche (0 nœud). Chaque joueur reçoit sa propre table : deux IA
+ne partagent aucun arbre.
+
+Résultats à retenir :
+
+- équivalence : 200 mesures (10 ouvertures, profondeurs 1 à 4), 200/200 même
+  valeur et mêmes meilleurs coups ;
+- élagage : nœuds divisés par 11,5 à profondeur 4 (8 018 → 697), temps
+  538 → 89 ms ; la table ne retire que 2 % de nœuds sur des ouvertures
+  distinctes, pour 10 % de temps en plus ;
+- tournoi des stratégies (120 parties, profondeur 4) : mobilité 53/60, mixte
+  37/60, positionnelle 28/60, absolue 2/60 — classement différent de la
+  campagne du module A (24 parties, profondeur 3), écart expliqué au rapport
+  (§4.5) ;
+- match contre le module A par HTTP (`match.R`) : 404 parties, 322 victoires
+  R, 5 nulles, 77 défaites (80,3 %), et 24 657 positions où les coups légaux
+  des deux moteurs ont été comparés sans aucun désaccord ;
+- perft du module B identique à celui du module A (4, 12, 56, 244, 1 396,
+  8 200) ; 11 blocs de tests dans `tests.R`.
+
+Questions probables de l'enseignant sur ce module : « Pourquoi deux
+implémentations ? » (indépendance = validation croisée réelle) ; « Pourquoi
+NegaMax est-il plus compact ? » (une branche, bornes niées) ; « La table sert
+à quelque chose ? » (peu sur des ouvertures distinctes, −2 % de nœuds, mais
+elle deviendrait utile sur des ouvertures répétées) ; « Pourquoi la mobilité
+gagne-t-elle ici alors que la positionnelle gagne dans la campagne A ? »
+(protocoles différents : 120 parties contre 24, profondeur 4 contre 3, poids
+de coin 20 contre 10).
+
+---
+
+## 15. Ce qu'il faut savoir dire à l'oral
 
 ### « Pourquoi des bitboards ? »
 
@@ -508,7 +565,7 @@ est testé à part.
 
 ---
 
-## 15. Démonstration rapide
+## 16. Démonstration rapide
 
 ```bash
 cd othello
@@ -518,6 +575,7 @@ python cli.py positional_ai mobility_ai 5 --seed 42
 python cli.py replay runs/games/<game_id>.txt
 python campaigns.py
 python web/server.py 8000
+cd module_b && Rscript execution.R   # tests du module B (11 blocs)
 ```
 
 Puis montrer l'interface web et une partie IA vs IA avec pause.

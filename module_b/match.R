@@ -38,7 +38,7 @@ requete <- function(chemin, corps = NULL) {
 
   if (!is.null(attr(sortie, "status")) || length(sortie) == 0) {
     stop("serveur injoignable sur ", URL_SERVEUR,
-         ", lancer d'abord : python3 ~/IA-FOND/adversaire/serveur_local.py 8765")
+         ", lancer d'abord : python3 web/server.py 8765 (à la racine du dépôt)")
   }
   reponse <- jsonlite::fromJSON(paste(sortie, collapse = ""))
   if (!is.null(reponse$error)) stop("le serveur refuse la requete : ", reponse$error)

@@ -1,8 +1,27 @@
 # Othello — Projet IA
 
-Projet universitaire d'IA pour le jeu d'Othello : moteur de règles, évaluations,
-recherche Alpha-Bêta, parties humain/IA et IA/IA, interface web légère.
-Auteur : **Théo Cornu** (dev A).
+Projet universitaire d'IA pour le jeu d'Othello, réalisé en binôme :
+**Théo Cornu** (dev A) et **Habib Aidara** (dev B). Deux programmes
+indépendants se valident mutuellement.
+
+| Module | Contenu | Langage |
+|---|---|---|
+| Module A (racine) | Moteur bitboards, 4 évaluations, harnais, campagnes reproductibles, CLI, interface web, tests | Python (bibliothèque standard) |
+| Module B (`module_b/`) | Règles réimplémentées, 5 recherches (Min-Max, NegaMax, Alpha-Bêta, NegaMax Alpha-Bêta, avec mémoire), table de transposition, time-out, tournoi de 120 parties, match de 404 parties contre le module A | R |
+
+Résultats clés : les cinq formulations de la recherche donnent la même valeur
+sur 200 mesures (l'élagage divise les nœuds par 11,5 à profondeur 4) ; le match
+croisé A contre B compte 404 parties et 24 657 positions comparées sans aucun
+désaccord sur les coups légaux. Détail chapitre par chapitre dans les sections
+ci-dessous et dans `RAPPORT.md`. La branche `main` est la branche unique du
+dépôt : le module B y est intégré dans `module_b/`.
+
+Démarrage rapide des deux modules :
+
+```bash
+python tests.py                                   # module A : TOUT EST OK
+cd module_b && Rscript execution.R                # module B : 11 blocs de tests
+```
 
 ---
 

@@ -67,7 +67,7 @@
   (8 018 → 697). Table : −2 % de nœuds seulement, sur des ouvertures
   distinctes. Tournoi de 120 parties, profondeur 4 : mobilité 53/60, mixte
   37/60, positionnelle 28/60, absolue 2/60. Match contre Python : 404 parties,
-  322 victoires, 5 nulles, 77 défaites (80,4 %), 24 657 positions vérifiées
+  322 victoires, 5 nulles, 77 défaites (80,3 %), 24 657 positions vérifiées
   sans désaccord de règles.
 - **Classements divergents assumés.** La campagne du module A (24 parties,
   profondeur 3) donne la positionnelle première ; le tournoi du module B

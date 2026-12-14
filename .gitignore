@@ -1,3 +1,5 @@
 __pycache__/
 runs/
 .~lock.*#
+reference.docx
+.rapport_build.md

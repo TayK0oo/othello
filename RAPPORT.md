@@ -78,6 +78,7 @@ Ce rapport présente la conception, l'implémentation et l'évaluation d'un joue
 5. Discussion
 6. Conclusion
 7. Répartition du travail et relecture croisée
+   7.1 Difficultés rencontrées
 8. Bibliographie / Webographie
 Annexes
    Annexe A — Code du module A
@@ -771,7 +772,11 @@ Le tableau 15 répartit les blocs de travail et associe à chacun un relecteur.
 | Mesures de performance et sections 4.3–4.4 | Habib Aidara | Théo Cornu |
 | Contrat d'interface et relecture finale | Théo Cornu et Habib Aidara | — |
 
-Chaque bloc est relu par l'autre membre du binôme, et la relecture finale est conjointe ; les blocs du module B sont donc relus par le dev A, ce qui assure une vérification indépendante de la recherche.
+Chaque bloc est relu par l'autre membre du binôme, et la relecture finale est conjointe ; les blocs du module B sont donc relus par le dev A, ce qui assure une vérification indépendante de la recherche.
+
+## 7.1 Difficultés rencontrées
+
+Le projet a connu deux difficultés principales. La première tient à la forme du module B : livré en programme R séparé alors que le contrat prévoyait une extension de `agent.py`, il a imposé de maintenir deux moteurs complets. Elle a été traitée par la validation croisée du match — 24 657 positions comparées sans désaccord (§4.4.1) — plutôt que par une fusion tardive des codes. La seconde est la divergence des classements de stratégies entre les deux campagnes (§4.5) : faute de pouvoir départager deux protocoles différents, l'écart a été documenté avec ses causes (taille d'échantillon, profondeur, parties par confrontation, poids de coin) au lieu d'être masqué. Trois limites connues s'y ajoutent : le réglage à 3 s du match est incomplet (44 parties sur 60) ; la profondeur annoncée par le module A compte l'itération interrompue par le temps et surestime donc la profondeur terminée (§4.4.1) ; la table de transposition n'apporte que 2 % de nœuds en moins sur des ouvertures distinctes (§4.4).
 
 # 8. Bibliographie / Webographie
 

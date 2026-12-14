@@ -118,6 +118,11 @@ def make_reference():
         "Caption", "caption",
         ppr='<w:spacing w:before="60" w:after="240"/><w:jc w:val="center"/>',
         size=18, color="404040", extra='<w:qFormat/>'))
+    styles = replace_style(styles, "LegendeTableau", style(
+        "LegendeTableau", "Légende tableau",
+        ppr='<w:keepNext/><w:spacing w:before="120" w:after="60"/>'
+            '<w:jc w:val="left"/>',
+        size=18, bold=True, custom=True))
     styles = replace_style(styles, "CaptionedFigure", style(
         "CaptionedFigure", "Captioned Figure",
         ppr='<w:keepNext/><w:spacing w:before="160" w:after="0"/><w:jc w:val="center"/>',
@@ -326,8 +331,29 @@ def polish_docx():
                  if 'w:val="SourceCode"' in m.group(0) else m.group(0),
                  xml, flags=re.S)
 
+    def tab_title(m):
+        para = m.group(0)
+        first = re.search(r"<w:t[^>]*>([^<]*)</w:t>", para)
+        if not first or not re.match(r"Tableau \d+ —", first.group(1)):
+            return para
+        para = re.sub(r'<w:pStyle w:val="[^"]*"/>',
+                      '<w:pStyle w:val="LegendeTableau"/>', para, count=1)
+        if "</w:pPr>" in para:
+            head, sep, tail = para.partition("</w:pPr>")
+            if "<w:keepNext/>" not in head:
+                head += "<w:keepNext/>"
+            if "<w:jc" in head:
+                head = re.sub(r'<w:jc w:val="[^"]*"/>', '<w:jc w:val="left"/>',
+                              head, count=1)
+            else:
+                head += '<w:jc w:val="left"/>'
+            para = head + sep + tail
+        return para
+
+    xml = re.sub(r"<w:p>.*?</w:p>", tab_title, xml, flags=re.S)
+
     bord = ('<w:tblBorders>'
-            '<w:top w:val="single" w:sz="6" w:space="0" w:color="404040"/>'
+            '<w:top w:val="single" w:sz="6" w:space="0" w:color="BFBFBF"/>'
             '<w:left w:val="nil" w:sz="0" w:space="0" w:color="auto"/>'
             '<w:bottom w:val="single" w:sz="6" w:space="0" w:color="auto"/>'
             '<w:right w:val="nil" w:sz="0" w:space="0" w:color="auto"/>'
@@ -352,6 +378,23 @@ def polish_docx():
             block = block.replace("</w:tblPr>", bord + "</w:tblPr>", 1)
         else:
             block = block.replace("<w:tbl>", "<w:tbl><w:tblPr>" + bord + "</w:tblPr>", 1)
+        cellmar = ('<w:tblCellMar>'
+                   '<w:top w:w="57" w:type="dxa"/><w:left w:w="57" w:type="dxa"/>'
+                   '<w:bottom w:w="57" w:type="dxa"/><w:right w:w="57" w:type="dxa"/>'
+                   '</w:tblCellMar>')
+        if "<w:tblCellMar>" not in block and "</w:tblPr>" in block:
+            block = block.replace("</w:tblPr>", cellmar + "</w:tblPr>", 1)
+
+        def row_fix(m):
+            row = m.group(0)
+            if "<w:cantSplit" in row:
+                return row
+            if "</w:trPr>" in row:
+                return row.replace("</w:trPr>", "<w:cantSplit/></w:trPr>", 1)
+            return re.sub(r"(<w:tr[^>]*>)",
+                          r"\1<w:trPr><w:cantSplit/></w:trPr>", row, count=1)
+
+        block = re.sub(r"<w:tr[^>]*>.*?</w:tr>", row_fix, block, flags=re.S)
         row = re.search(r"<w:tr[^>]*>.*?</w:tr>", block, flags=re.S)
         if row:
             head = row.group(0)

@@ -140,6 +140,7 @@ Le rapport suit le plan du sujet : la section 2 expose l'analyse et la concepti
 Le plateau est indexé linéairement : la case de ligne `ligne` et de colonne `colonne`, numérotées de 0 à 7, porte l'indice `8 * ligne + colonne`. La notation textuelle suit la notation algébrique usuelle (colonne `a` à `h`, ligne `1` à `8`), si bien que l'indice 19 correspond à `d3`. Le tableau 1 récapitule les conventions.
 
 **Tableau 1 — Indexation et notation des cases**
+
 | Élément | Convention |
 |---|---|
 | Indice d'une case | `i = 8 * ligne + colonne`, avec `ligne`, `colonne` ∈ 0..7 |
@@ -155,6 +156,7 @@ L'adversaire se déduit de `3 - joueur` et la valeur `-1` est réservée à la p
 Chaque joueur est représenté par un entier de 64 bits, le bit `i` valant 1 si la case `i` contient un pion de ce joueur ; l'occupation totale s'obtient par un OU binaire et le nombre de pions par un comptage de bits. L'état est un objet immuable déclaré par `@dataclass(frozen=True, slots=True)`, ce qui interdit les effets de bord lors de l'exploration et garantit qu'un agent ne peut corrompre l'état d'un autre ; un coup produit toujours un nouvel objet `State`. Ses cinq champs sont présentés au tableau 2.
 
 **Tableau 2 — Champs de l'objet `State`**
+
 | Champ | Type | Sens |
 |---|---|---|
 | `black` | `int` | bitboard des pions noirs |
@@ -171,6 +173,7 @@ Le moteur expose une API étroite (`initial_state`, `legal_moves`, `apply_move`,
 La convention de passe distingue trois cas : des coups légaux existants sont renvoyés tels quels, jamais `PASS` ; à défaut, si l'adversaire peut jouer, la liste `[PASS]` est renvoyée ; sinon la partie est terminale et la liste est vide. Une passe ne modifie ni les bitboards ni `move_number`. La fin de partie est détectée par `is_terminal` (plateau plein, ou aucun coup pour les deux joueurs) et le score final est le couple des nombres de pions. Le `perft` compte exhaustivement les feuilles de l'arbre à une profondeur donnée, indépendamment de l'évaluation et de la recherche ; ses valeurs de référence sont données au tableau 3. Une erreur de génération ou de retournement ferait diverger le compte dès les premières profondeurs ; les six premières valeurs sont vérifiées par les tests, la septième servant de contrôle de non-régression.
 
 **Tableau 3 — Valeurs de perft depuis la position initiale**
+
 | Profondeur | Nombre de feuilles |
 |---:|---:|
 | 1 | 4 |
@@ -217,6 +220,7 @@ La variante est implémentée dans le module B, en deux versions (NegaMax seul, 
 Les quatre stratégies du sujet sont des fonctions `eval(state, player)` partageant convention de signe, borne et antisymétrie. Le tableau 4 en donne une synthèse.
 
 **Tableau 4 — Synthèse des quatre stratégies**
+
 | Stratégie | Principe | Formule | Phase privilégiée |
 |---|---|---|---|
 | Positionnelle | somme des poids statiques des cases occupées | `Σ poids(case) * signe(propriétaire)` | début et milieu |
@@ -230,6 +234,7 @@ Les trois premières reposent sur un critère unique, la mixte change de critèr
 La stratégie positionnelle somme les poids statiques des cases occupées, avec le signe du propriétaire : coins à +100, cases X (diagonale immédiate d'un coin) à -50, cases C (adjacentes orthogonalement) à -20, bords à +10 ou +5, intérieur à -1 ou -2, selon le tableau 5.
 
 **Tableau 5 — Grille des poids positionnels**
+
 |  | a | b | c | d | e | f | g | h |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 8 | 100 | -20 | 10 | 5 | 5 | 10 | -20 | 100 |
@@ -260,9 +265,11 @@ L'interface, non exigée par le sujet mais utile aux tests manuels et à la dém
 
 Trois mécanismes protègent la cohérence : un drapeau `AI_BUSY` refuse une deuxième recherche simultanée par un code 409 ; la recherche s'effectue sur un instantané de l'état et le coup n'est appliqué que si le hash est inchangé, sinon la réponse porte le drapeau `stale` ; un corps JSON invalide ou un coup non entier produit un code 400, une exception interne un code 500. Changer de stratégie reconstruit le joueur et vide sa table, des valeurs calculées avec une autre évaluation n'étant pas réutilisables, tandis que budget et profondeur se mettent à jour sans vider la table. Côté navigateur, le plateau de 64 cellules surligne les cases légales et applique le coup au clic ; le panneau affiche tour, score, numéro de coup et état terminal, les sélecteurs choisissent profils, stratégie, budget et profondeur, et les boutons « Coup IA », « Auto IA vs IA », « Pause » et « Nouvelle partie » couvrent la démonstration. Pendant une recherche, « IA réfléchit… » s'affiche et le panneau « Dernier coup IA » donne coup, évaluation, nœuds, évals, temps et profondeur atteinte. La pause n'arrête que la planification des coups suivants, sans annuler une requête en cours. Les figures 1 et 2 montrent le plateau et le panneau d'analyse.
 
-![Figure 1 — Interface web : plateau initial et coups légaux surlignés.](figures/fig1.png)
+La figure 1 présente le plateau initial et les coups légaux surlignés&nbsp;; la figure 2 présente le panneau d'analyse d'un coup de l'IA.
 
-![Figure 2 — Interface web : panneau d'analyse d'un coup de l'IA.](figures/fig2.png)
+![Figure 1 — Interface web : plateau initial et coups légaux surlignés](figures/fig1.png)
+
+![Figure 2 — Interface web : panneau d'analyse d'un coup de l'IA](figures/fig2.png)
 
 ## 2.9 Extensions prévues
 Le sujet propose trois extensions : l'apprentissage par renforcement, la mémorisation des parties et la journalisation des évaluations. Les deux dernières sont implémentées : le harnais écrit `runs/games/<id>.txt` (en-tête puis une ligne par coup), relisable par `python cli.py replay runs/games/<id>.txt`, qui vérifie chaque coup et sert de test d'intégration, et il journalise chaque coup dans `runs/moves.csv` avec score, nœuds, évaluations, temps, profondeur, time-out et succès de table, ce qui permet d'analyser les stratégies sans instrumenter le code. L'apprentissage par renforcement n'est pas implémenté : aucun poids n'est ajusté après une partie, aucune partie d'auto-apprentissage n'est lancée, et `new_game` vide la table ; le rapport ne revendique donc aucun gain d'apprentissage. Des extensions techniques (remplacement dans la table, recherche aspiration, history heuristic, parallélisation de la racine) sont mentionnées pour situer le travail, sans avoir été mesurées.
@@ -275,7 +282,10 @@ Le projet réunit deux modules et un contrat. Le module A regroupe moteur, éval
 ## 3.2 Module A
 Le moteur (`engine.py`, section 2.3) est sans dépendance externe ni état global mutable, hors la table Zobrist à graine fixe. Les évaluations (`evals.py`, section 2.7) sont pures ; la mobilité reçoit le moteur pour appeler `mobility`, et `make_evaluator` lève `ValueError` sur un nom inconnu. Les joueurs (`human.py`, `players.py`) sont construits depuis des profils déclarés dans `players_config.json` (`human`, `mixed_ai`, `positional_ai`, `absolute_ai`, `mobility_ai`, ces quatre profils IA utilisant Alpha-Bêta, 6 demi-coups et 1 000 ms) ; `make_profile_player` lève `ValueError` sur un profil inconnu. Le harnais (`harness.py`) écrit, par partie, les trois sorties dont les colonnes sont fixées par le contrat :
 
+Les traces produites par le harnais sont décrites aux tableaux 6 et 7.
+
 **Tableau 6 — Colonnes de `runs/moves.csv`**
+
 | Colonne | Sens |
 |---|---|
 | `contract_version` | version du contrat, `1.1` |
@@ -293,6 +303,7 @@ Le moteur (`engine.py`, section 2.3) est sans dépendance externe ni état globa
 | `tt_hits` | succès de lecture dans la table |
 
 **Tableau 7 — Colonnes de `runs/matches.csv`**
+
 | Colonne | Sens |
 |---|---|
 | `contract_version` | version du contrat |
@@ -331,6 +342,7 @@ Pour les stratégies, le critère est le résultat des parties à profondeur, bu
 Les tests sont exécutés par `python tests.py` ; les références du perft proviennent de la littérature sur Othello [4]. Le tableau 8 récapitule les neuf tests, tous réussis (`TOUT EST OK`) ; la figure 3 (annexe D) montre la sortie du programme.
 
 **Tableau 8 — Tests de conformité du moteur**
+
 | Test | Ce qui est vérifié | Résultat |
 | ---------------------------------------- | ------------------------------------------ | ------------ |
 | `test_perft` | comptage des feuilles aux profondeurs 1 à 6 : 4, 12, 56, 244, 1 396, 8 200 | OK |
@@ -349,6 +361,7 @@ Trois tests méritent un commentaire. Le test de passe utilise une position où 
 Le protocole d'équivalence est implémenté dans `experiences.R` (`mesurer_algorithmes`) : dix ouvertures aléatoires de dix coups (graine 1), explorées aux profondeurs 1 à 4 demi-coups avec la stratégie positionnelle et sans limite de temps, soit 200 mesures (cinq versions × dix positions × quatre profondeurs) enregistrant nœuds, évaluations, temps, valeur et meilleurs coups, Min-Max servant de référence. Les 200 mesures donnent un accord parfait : à chaque position et profondeur, les cinq versions renvoient la même valeur et le même ensemble de meilleurs coups que Min-Max, condition de validité des comparaisons de coût, la valeur étant constante. Le tableau 9 récapitule les six vérifications du module B.
 
 **Tableau 9 — Tests de conformité du module B**
+
 | Test | Ce qui est vérifié | Résultat |
 |---|---|---|
 | Équivalence des cinq versions | même valeur et mêmes meilleurs coups, 200 mesures (10 positions × 4 profondeurs) | 200/200 |
@@ -364,6 +377,7 @@ Ces vérifications couvrent deux niveaux : l'équivalence des formulations, et 
 Les 200 mesures de la section 4.3 fournissent aussi les coûts. Les versions partageant un même arbre explorent autant de nœuds : Min-Max et NegaMax d'un côté, Alpha-Bêta et NegaMax alpha-bêta de l'autre, la table ne modifiant que le second groupe. Le tableau 10 donne les moyennes à la profondeur 4, seule profondeur où l'arbre est assez grand pour que l'élagage porte.
 
 **Tableau 10 — Comparaison des algorithmes à profondeur 4 (10 positions)**
+
 | Algorithme | Nœuds moyens | Temps moyen (ms) | Valeur identique | Coup identique |
 |---|---:|---:|---|---|
 | Min-Max | 8 017,8 | 537,7 | oui | oui |
@@ -374,11 +388,11 @@ Les 200 mesures de la section 4.3 fournissent aussi les coûts. Les versions par
 
 L'élagage divise les nœuds par 11,5 à la profondeur 4 et le temps par 6,0 (537,7 ms contre 88,9 ms), sans changer valeur ni coup ; le gain croît avec la profondeur (1,0, puis 1,87, 3,66 et 11,5), comportement attendu d'Alpha-Bêta. NegaMax a le même coût que Min-Max, l'arbre parcouru étant identique, avec une formulation plus courte en une seule branche. La table apporte peu dans ce protocole (2 % de nœuds en moins, 10 % de temps en plus à la profondeur 4) : dix ouvertures distinctes rendent les reprises rares et le coût de hachage dépasse le gain. La figure 10 montre l'évolution des coûts sur les quatre profondeurs, en échelle logarithmique.
 
-![Figure 10 — Nœuds explorés par profondeur pour les cinq versions de la recherche (échelle logarithmique).](figures/fig10.png)
+![Figure 10 — Nœuds explorés par profondeur pour les cinq versions de la recherche (échelle logarithmique)](figures/fig10.png)
 
 Les courbes de Min-Max et de NegaMax se superposent, comme celles des deux versions élaguées ; les annotations ÷1,9, ÷3,7 et ÷11,5 marquent l'écart entre les deux familles aux profondeurs 2, 3 et 4. Le tournoi du module B confronte ensuite les quatre stratégies, avec des joueurs neufs à chaque partie : 6 confrontations de 20 parties, soit 120 parties à profondeur 4 sans limite de temps, sur des ouvertures aléatoires de quatre coups (graine 1), chaque ouverture jouée deux fois, une par couleur. La figure 11 en donne la matrice des taux de victoire.
 
-![Figure 11 — Taux de victoire des quatre stratégies au tournoi du module B (120 parties).](figures/fig11.png)
+![Figure 11 — Taux de victoire des quatre stratégies au tournoi du module B (120 parties)](figures/fig11.png)
 
 Aucune partie n'est nulle. Sur 60 parties chacune, la mobilité en gagne 53 (88 %), la mixte 37 (62 %), la positionnelle 28 (47 %) et l'absolue 2 (3 %). Les confrontations directes confirment cet ordre total (mobilité contre mixte 80 %, contre positionnelle 85 %, contre absolue 100 % ; mixte contre positionnelle 65 %, contre absolue 100 % ; positionnelle contre absolue 90 %), et l'absolue, avec 2 victoires, prolonge la leçon de la campagne du module A.
 
@@ -388,6 +402,7 @@ Le match oppose le module B au module A par le réseau : côté R, stratégie m
 Deux familles de réglages sont comparées, profondeur imposée puis temps par coup imposé, les coups légaux des deux moteurs étant comparés à chaque position avec arrêt au moindre désaccord. Le tableau 11 donne les résultats par réglage.
 
 **Tableau 11 — Match croisé R / Python : sept réglages et leurs résultats**
+
 | Réglage | Parties | V–N–D (R) | Score R (nulles ½) | Profondeur R | Profondeur Python |
 |---|---:|---|---:|---:|---:|
 | profondeur 2 | 60 | 37–0–23 | 61,7 % | 2 | 2 |
@@ -400,7 +415,7 @@ Deux familles de réglages sont comparées, profondeur imposée puis temps par c
 
 Le total est de 322 victoires, 5 nulles et 77 défaites, soit 80,3 % de score sur 404 parties. À profondeur imposée, le score du module B croît régulièrement (61,7 %, 70,8 %, 75,8 %), signe que son évaluation tire davantage d'un arbre plus profond ; sous contrainte de temps, il reste au-dessus de 80 % dès 0,1 s, sans progression nette au-delà. La figure 12 montre le score selon le temps par coup, avec son intervalle de confiance.
 
-![Figure 12 — Score du module B selon le temps par coup, avec intervalles de confiance à 95 %.](figures/fig12.png)
+![Figure 12 — Score du module B selon le temps par coup, avec intervalles de confiance à 95 %](figures/fig12.png)
 
 Une réserve porte sur la lecture des profondeurs : celle qu'annonce Python compte l'itération interrompue par l'échéance, sa profondeur réellement terminée est plus faible, et l'écart affiché surestime son avance d'exploration. Les nœuds par seconde vont dans le même sens (2 965 à 8 399 chez Python, 1 358 à 2 530 chez R), mais le module B gagne malgré tout : son évaluation mixte, calibrée sur `POIDS_2`, compense une exploration plus faible.
 
@@ -408,6 +423,7 @@ Une réserve porte sur la lecture des profondeurs : celle qu'annonce Python com
 La campagne du module A compare les quatre stratégies en round-robin : chaque confrontation deux fois, couleurs alternées, profondeur 3 demi-coups, budget 10 000 ms, graine 0, soit 12 confrontations ordonnées, 24 parties, 12 par stratégie. Le tableau 12 donne le bilan global et le tableau 13 les confrontations directes.
 
 **Tableau 12 — Bilan du round-robin (24 parties, profondeur 3, graine 0)**
+
 | Stratégie | Victoires | Défaites | Nulles |
 |---|---:|---:|---:|
 | Positionnelle | 10 | 0 | 2 |
@@ -416,6 +432,7 @@ La campagne du module A compare les quatre stratégies en round-robin : chaque 
 | Mixte | 6 | 6 | 0 |
 
 **Tableau 13 — Confrontations directes (victoires-nulles-défaites de la ligne)**
+
 | Noir \ Blanc | Positionnelle | Absolue | Mobilité | Mixte |
 |---|---|---|---|---|
 | Positionnelle | — | 2-0-0 | 1-1-0 | 2-0-0 |
@@ -427,7 +444,7 @@ Hors diagonale, vide par construction, la ligne de la positionnelle ne contient 
 
 La figure 4 montre la sortie de la campagne et le fichier `runs/campaign_summary.md`, qui permet de vérifier que les tableaux correspondent aux sorties du programme.
 
-![Figure 4 — Campagne round-robin : bilan et confrontations directes.](figures/fig4.png)
+![Figure 4 — Campagne round-robin : bilan et confrontations directes](figures/fig4.png)
 
 Le tournoi du module B produit un classement différent, écart qui se lit comme un résultat : sur 120 parties à profondeur 4, la mobilité finit première (53 victoires sur 60) et la positionnelle troisième (28 sur 60). Quatre différences de protocole expliquent l'essentiel (24 contre 120 parties ; profondeur 3 contre 4 ; 2 contre 20 parties par confrontation ; coefficient de coin 10 contre 20 dans la mobilité), et un point reste stable : l'absolue est dernière dans les deux campagnes.
 
@@ -437,6 +454,7 @@ La partie humaine se joue en terminal (`python cli.py human mixed_ai`) ou dans l
 Le protocole prévoyait au moins trois parties, dont une contre chaque stratégie. Une seule session a été jouée et capturée ; elle est consignée au tableau 14. Les figures 5 et 6 (annexe D) montrent respectivement la session en ligne de commande et la partie terminée dans l'interface.
 
 **Tableau 14 — Parties humain contre IA**
+
 | Partie | Profil IA | Couleur humaine | Résultat | Nombre de coups | Remarques |
 |---|---|---|---:|---:|---|
 | 1 | `mixed_ai` | noirs | défaite 0–48 | 51 | session unique |
@@ -462,6 +480,7 @@ Le projet livre un moteur correct, quatre évaluations, un agent Alpha-Bêta à 
 Le tableau 15 répartit les blocs de travail et associe à chacun un relecteur.
 
 **Tableau 15 — Répartition du travail et relecture croisée**
+
 | Bloc | Responsable | Relecteur |
 |---|---|---|
 | Moteur, structures, hash Zobrist | Théo Cornu | Habib Aidara |
@@ -647,14 +666,14 @@ Un fichier de partie commence par une ligne d'en-tête, puis une ligne par coup�
 
 Cette annexe regroupe les captures référencées dans le corps du rapport mais non reproduites à leur place : la sortie des tests (figure 3), la partie humaine en ligne de commande et dans l'interface (figures 5 et 6), l'ouverture du notebook Colab (figure 7), l'arborescence du projet (figure 8) et l'historique Git (figure 9). Les figures 1, 2, 4 et 10 à 12 figurent dans le corps, à leur place.
 
-![Figure 3 — Sortie des tests de conformité du moteur.](figures/fig3.png)
+![Figure 3 — Sortie des tests de conformité du moteur](figures/fig3.png)
 
-![Figure 5 — Partie humain contre IA en ligne de commande.](figures/fig5.png)
+![Figure 5 — Partie humain contre IA en ligne de commande](figures/fig5.png)
 
-![Figure 6 — Partie humain contre IA terminée dans l'interface web.](figures/fig6.png)
+![Figure 6 — Partie humain contre IA terminée dans l'interface web](figures/fig6.png)
 
-![Figure 7 — Notebook Colab du projet.](figures/fig7.png)
+![Figure 7 — Notebook Colab du projet](figures/fig7.png)
 
-![Figure 8 — Arborescence du projet.](figures/fig8.png)
+![Figure 8 — Arborescence du projet](figures/fig8.png)
 
-![Figure 9 — Historique Git du projet.](figures/fig9.png)
+![Figure 9 — Historique Git du projet](figures/fig9.png)

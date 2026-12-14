@@ -184,6 +184,8 @@ La convention de passe distingue trois cas : des coups légaux existants sont r
 | 6 | 8 200 |
 | 7 | 55 092 |
 
+*Source : valeurs de référence de la littérature sur Othello [4].*
+
 ## 2.4 Algorithme de base Minimax
 Minimax repose sur l'hypothèse que l'adversaire joue toujours le coup qui lui est le plus favorable [5] : le programme explore l'arbre jusqu'à une profondeur fixée, évalue les feuilles, puis remonte les valeurs en retenant le maximum chez le joueur et le minimum chez l'adversaire. La valeur de la racine estime la qualité de la position pour le joueur au trait, et le coup associé est celui que l'agent joue.
 

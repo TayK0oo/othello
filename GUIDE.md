@@ -191,11 +191,11 @@ Alpha-Bêta coupe les branches inutiles :
 
 Résultat : même coup que Min-Max, mais beaucoup moins de nœuds.
 
-**État actuel** : seul `algo="alphabeta"` est implémenté. Les valeurs
-`minimax`, `negamax` et `negamax_ab` figurent au contrat mais lèvent
-`NotImplementedError` tant que le module B n'est pas livré. Autrement dit,
-l'agent actuel est un Alpha-Bêta à sémantique Minimax, pas un Min-Max pur ni un
-NegaMax.
+**État actuel** : dans le module A (Python), seul `algo="alphabeta"` est
+implémenté ; `minimax` et `negamax` lèvent `NotImplementedError`. Les variantes
+Min-Max pur, NegaMax et NegaMax alpha-bêta sont implémentées et mesurées dans le
+module B (`module_b/`, en R) : les cinq formulations donnent la même valeur sur
+200 mesures, et l'élagage divise les nœuds par 11,5 à profondeur 4.
 
 ### Approfondissement itératif
 

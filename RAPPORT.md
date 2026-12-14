@@ -1,32 +1,32 @@
- : : : {custom-style="CoverTop"}
-[Établissement — à compléter]\
-[Composante / formation — à compléter]
- : : :
+::: {custom-style="CoverTop"}
+INSA Hauts-de-France\
+Enseignant : R. Mandiau — Fondements de l'intelligence artificielle
+:::
 
- : : : {custom-style="CoverType"}
+::: {custom-style="CoverType"}
 Rapport de projet
- : : :
+:::
 
- : : : {custom-style="CoverTitle"}
+::: {custom-style="CoverTitle"}
 Othello — joueur artificiel pour le jeu de plateau
- : : :
+:::
 
- : : : {custom-style="CoverSub"}
+::: {custom-style="CoverSub"}
 Moteur de règles, évaluations heuristiques et recherche Alpha-Bêta
- : : :
+:::
 
- : : : {custom-style="CoverText"}
+::: {custom-style="CoverText"}
 Réalisé par :\
 Théo Cornu\
 Habib Aidara
- : : :
+:::
 
- : : : {custom-style="CoverText"}
+::: {custom-style="CoverText"}
 Fondements de l'intelligence artificielle — semestre 6\
 Année universitaire 2026-2027\
 Date de remise : 2 décembre 2026\
 Version du contrat d'interface : 1.1
- : : :
+:::
 
 ---
 

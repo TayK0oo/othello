@@ -77,3 +77,16 @@
 - **Figures 10 à 12 produites par le module B.** Nœuds par profondeur pour les
   cinq versions, matrice des taux de victoire du tournoi, score du match selon
   le temps par coup. Copiées dans `figures/` depuis `module_b/resultats/figures/`.
+- **Finalisation (14 décembre 2026).** Audit du sujet contre le code et le
+  rapport : les 9 étapes de la synthèse du sujet sont couvertes (règles,
+  Min-Max, évaluation, profondeur et time-out, mémorisation et réutilisation,
+  Alpha-Bêta et NegaMax comparés, quatre stratégies, parties IA contre IA et
+  humain contre IA, rapport). Couverture remplie : INSA Hauts-de-France,
+  enseignant R. Mandiau (source : README du module B). `CONTRACT.md` reçoit un
+  addendum §13 (module B livré en R séparé, interface Python inchangée) ;
+  `GUIDE.md` est mis à jour sur l'état des algorithmes ; la checklist du module B
+  est supprimée (livrée). Tests du module A relancés : TOUT EST OK, pyflakes
+  propre. R n'est pas installé sur cette machine : les résultats du module B
+  reposent sur les CSV et figures livrés par Habib (produits par exécution chez
+  lui), et sur le match croisé qui a vérifié les deux moteurs l'un contre
+  l'autre.

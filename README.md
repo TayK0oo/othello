@@ -84,7 +84,6 @@ L'interface permet :
 | `RAPPORT.md` | Rapport complet (source Markdown). |
 | `RAPPORT.docx` | Rapport formaté, prêt à importer dans Google Docs. |
 | `RAPPORT.pdf` | Aperçu PDF du rapport. |
-| `RAPPORT_CHECKLIST_HABIB.md` | Ce que le module B doit livrer, dans l'ordre. |
 | `module_b/` | Module B en R : règles, évaluations, cinq recherches, interface, tournoi, match. |
 | `module_b/resultats/` | CSV des expériences, du tournoi et du match contre Python, et leurs figures. |
 | `figures/` | Captures et figures du rapport (figures 1 à 12). |

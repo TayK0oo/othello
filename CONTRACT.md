@@ -238,3 +238,14 @@ termine par `TOUT EST OK`.
 - Position de départ exacte et couleur qui commence.
 - Définition exacte de la « profondeur » (1 = 1 ply ou 2 plies ?) pour la convertir dans le rapport.
 - Langage imposé ou conseillé, et nombre de membres du groupe.
+
+# 13. État final du module B (14 décembre 2026)
+
+Le module B a été livré sous forme de programme R séparé (`module_b/`), et non
+comme extension de `agent.py`. L'interface Python décrite ci-dessus reste celle
+du module A et n'a pas changé : seul `alphabeta` y est implémenté, et les autres
+valeurs lèvent toujours `NotImplementedError`. Les algorithmes `minimax`,
+`negamax` et `negamax_ab` sont implémentés dans `module_b/ia.R`. La validation
+croisée entre les deux modules a été faite par un match HTTP de 404 parties
+(24 657 positions comparées, 0 désaccord sur les coups légaux). Voir le rapport,
+sections 3.3 et 4.4.1.

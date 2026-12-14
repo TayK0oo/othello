@@ -131,3 +131,20 @@ Si votre compteur donne ces nombres, vos règles de base sont bonnes. Ajoutez de
 - Binôme ou groupe de 3
 - Langage imposé ou conseillé (Python recommandé pour aller vite ; si un langage compilé est imposé, gardez le même contrat)
 - Version exacte des règles de départ (voir cours)
+
+## 10. Ce qui a été livré en réalité
+
+La répartition prévue n'a pas été suivie à la lettre sur le module B, et il
+faut le dire clairement dans le rapport.
+
+| Prévision | Livraison |
+|---|---|
+| Dev B étend `agent.py` en Python (`minimax`, `negamax`, `negamax_ab`). | Dev B a livré un **programme R autonome** (`module_b/`, 2 145 lignes) qui réimplémente règles, évaluations, cinq recherches, table de transposition, time-out et interface. |
+| Comparaison des algorithmes sur les positions du module A, via `runs/moves.csv`. | Comparaison faite dans le module R sur 10 positions et 5 versions, soit 200 mesures, plus un tournoi de 120 parties et un match de 404 parties contre le module A. |
+| Relecture croisée limitée au code. | Relecture croisée par le match : **24 657 positions** où les coups légaux des deux moteurs sont comparés, sans désaccord. |
+
+Conséquence sur le contrat : `CONTRACT.md` décrit toujours un `Agent` Python
+avec `NotImplementedError` pour les variantes pures. Le module A reste
+conforme à cette description ; le module B n'a pas eu à la modifier puisqu'il
+est un programme séparé, joint par HTTP. Le rapport documente cet écart et le
+présente comme un gain de validation, pas comme un manque.

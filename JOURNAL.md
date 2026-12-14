@@ -56,3 +56,24 @@
   le panneau d'analyse et les fichiers de rejeu.
 - **Campagne rejouée depuis `runs/` vide.** 24 parties, 2 min 50 s, mêmes
   tableaux qu'avant : la reproductibilité tient sur une exécution complète.
+- **Module B livré (branche `habib-othello-r`).** Habib a poussé un programme R
+  autonome de 2 145 lignes : règles, deux matrices de poids, quatre stratégies,
+  cinq recherches (Min-Max, NegaMax, Alpha-Bêta, NegaMax Alpha-Bêta, version
+  avec table de transposition), time-out, interface souris, tournoi et match
+  contre le module A. Intégré dans `module_b/` avec ses résultats.
+- **Chiffres du module B retenus pour le rapport.** 200 mesures sur 10
+  positions : les cinq versions donnent la même valeur et les mêmes meilleurs
+  coups (200/200). Élagage : 11,5 fois moins de nœuds à profondeur 4
+  (8 018 → 697). Table : −2 % de nœuds seulement, sur des ouvertures
+  distinctes. Tournoi de 120 parties, profondeur 4 : mobilité 53/60, mixte
+  37/60, positionnelle 28/60, absolue 2/60. Match contre Python : 404 parties,
+  322 victoires, 5 nulles, 77 défaites (80,4 %), 24 657 positions vérifiées
+  sans désaccord de règles.
+- **Classements divergents assumés.** La campagne du module A (24 parties,
+  profondeur 3) donne la positionnelle première ; le tournoi du module B
+  (120 parties, profondeur 4) donne la mobilité première. Le rapport expose
+  l'écart et ses causes (taille d'échantillon, profondeur, poids de coin de 20
+  points dans la mobilité du module B).
+- **Figures 10 à 12 produites par le module B.** Nœuds par profondeur pour les
+  cinq versions, matrice des taux de victoire du tournoi, score du match selon
+  le temps par coup. Copiées dans `figures/` depuis `module_b/resultats/figures/`.

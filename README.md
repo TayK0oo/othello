@@ -85,7 +85,9 @@ L'interface permet :
 | `RAPPORT.docx` | Rapport formaté, prêt à importer dans Google Docs. |
 | `RAPPORT.pdf` | Aperçu PDF du rapport. |
 | `RAPPORT_CHECKLIST_HABIB.md` | Ce que le module B doit livrer, dans l'ordre. |
-| `figures/` | Captures d'écran du rapport (figures 1 à 9). |
+| `module_b/` | Module B en R : règles, évaluations, cinq recherches, interface, tournoi, match. |
+| `module_b/resultats/` | CSV des expériences, du tournoi et du match contre Python, et leurs figures. |
+| `figures/` | Captures et figures du rapport (figures 1 à 12). |
 | `JOURNAL.md` | Cahier de bord des décisions et résultats. |
 | `GUIDE.md` | Explication complète du projet pour l'oral. |
 | `Othello_Colab.ipynb` | Notebook pour Google Colab. |
@@ -415,12 +417,12 @@ n'ont changé aucune interface.
 
 ## 16. Rapport — `RAPPORT.*`
 
-- `RAPPORT.md` : source complète (sections A remplies, blocs `[DEV B — À COMPLÉTER]`).
-- `RAPPORT.docx` : version formatée à importer dans Google Docs.
-- `RAPPORT.pdf` : aperçu.
+- `RAPPORT.md` : source complète du rapport (module A et module B).
+- `RAPPORT.docx` : version formatée à importer dans Google Docs.
+- `RAPPORT.pdf` : aperçu.
 
-Le rapport contient : introduction, analyse, validations chiffrées, discussion,
-conclusion, bibliographie, annexes et liste des figures.
+Le rapport contient : introduction, analyse, validations chiffrées, discussion,
+conclusion, bibliographie, annexes et listes des figures et des tableaux.
 
 ---
 
@@ -444,3 +446,37 @@ conclusion, bibliographie, annexes et liste des figures.
 - résultats horodatés par `game_id`, avec la graine dans `matches.csv` et dans
   l'en-tête du fichier de rejeu ;
 - aucune dépendance externe.
+
+---
+
+## 19. Module B — `module_b/`
+
+Le module B est un programme R indépendant, écrit par Habib Aidara. Il
+réimplémente le jeu complet et sert de contrôle croisé au module A.
+
+| Fichier | Rôle |
+|---|---|
+| `constantes.R` | Codage du plateau, conversions indice / notation, joueurs (blanc −1, noir 1). |
+| `plateau.R` | Position initiale, affichage console. |
+| `regles.R` | Coups légaux, retournements, passe, fin de partie, perft. |
+| `partie.R` | Boucle de jeu, joueur humain au clavier. |
+| `evaluation.R` | Deux matrices de poids et les quatre stratégies. |
+| `memoire.R` | Table de transposition (valeur, profondeur, borne, meilleur coup). |
+| `ia.R` | Min-Max, NegaMax, Alpha-Bêta, NegaMax Alpha-Bêta, version avec mémoire, time-out et approfondissement itératif. |
+| `interface.R` | Interface graphique à la souris. |
+| `experiences.R` | Comparaison des algorithmes, tournoi des stratégies. |
+| `match.R` | Match contre le module A par son API HTTP, avec vérification des règles. |
+| `figures.R` | Graphiques produits à partir des CSV. |
+| `tests.R` | Onze blocs de tests et perft. |
+| `execution.R` | Charge le projet et lance les tests. |
+| `jouer.R` | Lance une partie. |
+
+Lancer les tests : `cd module_b && Rscript execution.R`. Refaire les
+expériences (environ 35 minutes) : `lancer_experiences()`. Le match demande le
+serveur du module A (`python3 web/server.py 8765`) et les paquets R `jsonlite`
+et la commande `curl`.
+
+Résultats livrés dans `module_b/resultats/` : perft jusqu'à la profondeur 6,
+200 mesures de comparaison des cinq recherches, 120 parties de tournoi,
+20 parties de comparaison des matrices de poids, 404 parties de match contre le
+module A avec 24 657 positions vérifiées.

@@ -1,0 +1,5 @@
+"","positionnel","absolu","mobilite","mixte"
+"positionnel",NA,0.9,0.15,0.35
+"absolu",0.1,NA,0,0
+"mobilite",0.85,1,NA,0.8
+"mixte",0.65,1,0.2,NA

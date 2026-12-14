@@ -124,8 +124,9 @@ def make_reference():
         custom=True))
     styles = replace_style(styles, "SourceCode", style(
         "SourceCode", "Source Code",
-        ppr='<w:spacing w:before="80" w:after="160" w:line="240" w:lineRule="auto"/>'
-            '<w:shd w:val="clear" w:color="auto" w:fill="F4F4F4"/><w:jc w:val="left"/>',
+        ppr='<w:spacing w:before="120" w:after="200" w:line="240" w:lineRule="auto"/>'
+            '<w:ind w:left="200"/>'
+            '<w:shd w:val="clear" w:color="auto" w:fill="E8E8E8"/><w:jc w:val="left"/>',
         size=18, mono=True, custom=True))
     verbatim = re.search(r'<w:style [^>]*w:styleId="VerbatimChar".*?</w:style>',
                          styles, flags=re.S)
@@ -144,8 +145,8 @@ def make_reference():
         ("CoverSub", "Couverture sous-titre", 26, False, "404040"),
         ("CoverText", "Couverture texte", 22, False, "171717"),
     ]:
-        spacing = {"CoverTop": 120, "CoverType": 480, "CoverTitle": 0,
-                   "CoverSub": 240, "CoverText": 60}[sid]
+        spacing = {"CoverTop": 900, "CoverType": 480, "CoverTitle": 240,
+                   "CoverSub": 360, "CoverText": 120}[sid]
         styles = replace_style(styles, sid, style(
             sid, name,
             ppr=f'<w:spacing w:before="{spacing}" w:after="{spacing}"/><w:jc w:val="center"/>',

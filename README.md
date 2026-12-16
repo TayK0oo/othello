@@ -22,7 +22,7 @@ python campaigns.py        # campagne reproductible, 24 parties
 python web/server.py 8000  # interface web : http://localhost:8000
 
 # Module B (R)
-cd module_b && Rscript execution.R   # 11 blocs de tests
+cd module_b && Rscript execution.R   # 10 blocs de tests
 ```
 
 Match A contre B : lancer le serveur à la racine

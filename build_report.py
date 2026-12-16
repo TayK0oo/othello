@@ -6,6 +6,8 @@ Le script applique la mise en forme académique (Arial 11, justifié,
 interligne 1,15, marges 2,5 cm, pagination, titres 15/13/11), puis construit
 le document en deux passes pour insérer un sommaire et des listes paginés.
 """
+import hashlib
+import json
 import re
 import subprocess
 import sys
@@ -145,19 +147,21 @@ def make_reference():
         "BlockText", "Block Text",
         ppr='<w:spacing w:before="120" w:after="120"/><w:ind w:left="425" w:right="425"/>',
         size=20))
-    for sid, name, size, bold, color in [
-        ("CoverTop", "Couverture haut", 22, False, "404040"),
-        ("CoverType", "Couverture type", 26, True, "171717"),
-        ("CoverTitle", "Couverture titre", 48, True, "171717"),
-        ("CoverSub", "Couverture sous-titre", 26, False, "404040"),
-        ("CoverText", "Couverture texte", 22, False, "171717"),
+    # Couverture aérée : école en haut, titre détaché, auteurs au milieu,
+    # année en bas de page (espacements en vingtièmes de point)
+    for sid, name, size, bold, before, after in [
+        ("CoverTop", "Couverture haut", 24, False, 850, 0),
+        ("CoverType", "Couverture type", 26, True, 480, 480),
+        ("CoverTitle", "Couverture titre", 44, True, 2270, 220),
+        ("CoverSub", "Couverture sous-titre", 28, False, 0, 0),
+        ("CoverAuthors", "Couverture auteurs", 24, False, 2270, 0),
+        ("CoverText", "Couverture texte", 22, False, 570, 0),
+        ("CoverBottom", "Couverture bas", 22, False, 2700, 0),
     ]:
-        spacing = {"CoverTop": 900, "CoverType": 480, "CoverTitle": 240,
-                   "CoverSub": 360, "CoverText": 120}[sid]
         styles = replace_style(styles, sid, style(
             sid, name,
-            ppr=f'<w:spacing w:before="{spacing}" w:after="{spacing}"/><w:jc w:val="center"/>',
-            size=size, bold=bold, color=color, custom=True))
+            ppr=f'<w:spacing w:before="{before}" w:after="{after}"/><w:jc w:val="center"/>',
+            size=size, bold=bold, color="171717", custom=True))
     for level in (1, 2, 3):
         styles = replace_style(styles, f"TOC{level}", toc_style(level))
     parts["word/styles.xml"] = styles.encode()
@@ -280,17 +284,43 @@ def esc(text):
     return (text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
 
 
+def anchors():
+    """Identifiants des titres donnés par pandoc, qui en fait les signets du docx."""
+    data = json.loads(run("pandoc", str(MD.name), "-t", "json"))
+    out = []
+
+    def walk(blocks):
+        for block in blocks:
+            if block["t"] == "Header":
+                out.append(block["c"][1][0])
+            elif block["t"] == "Div":
+                walk(block["c"][1])
+
+    walk(data["blocks"])
+    ids = [i for i in out if i not in ("sommaire", "liste-des-figures", "liste-des-tableaux")]
+    # Au-delà de 40 caractères, pandoc remplace le nom du signet par une empreinte
+    return [i if len(i) <= 40 else "X" + hashlib.sha1(i.encode()).hexdigest()[1:] for i in ids]
+
+
 def toc_block(entries):
+    """Sommaire sur deux niveaux, chaque ligne étant un lien vers son titre.
+
+    LibreOffice n'exporte dans le PDF que les liens au style Hyperlink : on le
+    garde, en remettant le texte en noir et sans soulignement.
+    """
+    ids = anchors()
+    if len(ids) != len(entries):
+        raise SystemExit(f"sommaire : {len(entries)} titres, {len(ids)} signets")
+    rpr = '<w:rPr><w:rStyle w:val="Hyperlink"/><w:color w:val="171717"/><w:u w:val="none"/></w:rPr>'
     lines = ['```{=openxml}']
-    for level, title, page in entries:
-        if page is None:
+    for (level, title, page), ident in zip(entries, ids):
+        if page is None or level > 2:
             continue
-        number = re.match(r"^([\d.]+|[A-D])\.?\s", title)
-        text = title if number else title
         lines.append(
-            f'<w:p><w:pPr><w:pStyle w:val="TOC{min(level, 3)}"/></w:pPr>'
-            f'<w:r><w:t xml:space="preserve">{esc(text)}</w:t></w:r>'
-            f'<w:r><w:tab/></w:r><w:r><w:t>{page}</w:t></w:r></w:p>')
+            f'<w:p><w:pPr><w:pStyle w:val="TOC{level}"/></w:pPr>'
+            f'<w:hyperlink w:anchor="{ident}">'
+            f'<w:r>{rpr}<w:t xml:space="preserve">{esc(title)}</w:t></w:r>'
+            f'<w:r>{rpr}<w:tab/></w:r><w:r>{rpr}<w:t>{page}</w:t></w:r></w:hyperlink></w:p>')
     lines.append('```')
     return "\n".join(lines)
 
@@ -453,10 +483,10 @@ def prepare(located=None):
         text = section_replace(text, "Liste des figures", list_block(figs))
         text = section_replace(text, "Liste des tableaux", list_block(tabs))
     saut = '\n```{=openxml}\n<w:p><w:r><w:br w:type="page"/></w:r></w:p>\n```\n'
-    for titre in ("# Résumé", "# Sommaire"):
+    for titre in ("# Sommaire", "# Liste des figures", "# 1. Introduction"):
         text = text.replace("\n" + titre + "\n", saut + "\n" + titre + "\n", 1)
-    largeurs = {"1": "14cm", "2": "11.5cm", "4": "14cm",
-                "10": "14cm", "11": "13.5cm", "12": "14cm"}
+    largeurs = {"1": "14cm", "2": "8.5cm", "4": "14cm",
+                "10": "14cm", "11": "13.5cm", "12": "14cm", "14": "14cm"}
     text = re.sub(r"\]\(figures/fig(\d+)\.png\)",
                   lambda m: f"](figures/fig{m.group(1)}.png){{width="
                             f"{largeurs.get(m.group(1), '15.5cm')}}}", text)
